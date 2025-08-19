@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BKS Cincos</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(90deg, #4F46E5, #A855F7);
+            --secondary-color: #1E1B4B; --accent-color: #EC4899; --bg-color: #0F172A;
+            --card-bg: #1E293B; --text-color: #E2E8F0; --text-muted: #94A3B8;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Tajawal', sans-serif; }
+        
+        body { background-color: var(--bg-color); color: var(--text-color); }
+        
+        .page { display: none; min-height: 100vh; animation: fadeIn 0.4s ease; }
+        .page.active { display: block; }
+
+        .auth-container {
+            min-height: 100vh; background: linear-gradient(135deg, var(--bg-color), var(--secondary-color));
+            display: flex; justify-content: center; align-items: center; padding: 20px;
+        }
+        .auth-card {
+            background: var(--card-bg); width: 100%; max-width: 400px; padding: 30px;
+            border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .login-logo-container { text-align: center; margin-bottom: 20px; }
+        .login-logo-container h1 { font-size: 2.5rem; animation: text-flicker 3s linear infinite; background: var(--primary-gradient); -webkit-background-clip: text; color: transparent; }
+        .form-control { width: 100%; padding: 12px 15px; background: var(--bg-color); border: 1px solid #334155; border-radius: 8px; color: var(--text-color); font-size: 1rem; margin-bottom: 15px; }
+        .btn { display: block; width: 100%; padding: 12px; border-radius: 8px; font-weight: 700; font-size: 1.1rem; text-align:center; text-decoration: none; transition: all 0.3s ease; cursor: pointer; border: none; }
+        .btn-gradient { background: var(--primary-gradient); color: white; }
+        
+        #app-container { padding-bottom: 80px; }
+        .view { display: none; }
+        .view.active { display: block; }
+        
+        .view-header {
+            display: flex; align-items: center; padding: 15px; background-color: var(--card-bg); border-bottom: 1px solid #334155; position: sticky; top: 0; z-index: 10;
+        }
+        .back-btn { background: none; border: none; color: var(--accent-color); font-size: 1.5rem; cursor: pointer; margin-left: 15px; }
+        .view-header h2 { flex-grow: 1; text-align: center; font-size: 1.2rem; }
+        
+        .main-content { padding: 20px; }
+        
+        .list-item { background: var(--card-bg); padding: 15px; border-radius: 10px; margin-bottom: 15px; }
+        .list-item-header h4 { font-size: 1.3rem; }
+        .list-item-header .price { font-size: 1.3rem; font-weight: 700; color: #FFD700; }
+        .list-item-details { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 15px 0; }
+        .list-item-details p { background: var(--bg-color); padding: 8px; border-radius: 5px; font-size: 0.9rem;}
+        
+        .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: var(--card-bg); display: flex; justify-content: space-around; padding: 10px 0; box-shadow: 0 -5px 20px rgba(0,0,0,0.3); }
+        .nav-item { display: flex; flex-direction: column; align-items: center; color: var(--text-muted, #94A3B8); font-size: 0.8rem; cursor: pointer; transition: color 0.3s ease; border: none; background: none; }
+        .nav-item.active, .nav-item:hover { color: var(--accent-color); }
+        .nav-item i { font-size: 1.5rem; margin-bottom: 5px; }
+
+        .payment-box { background: var(--card-bg); padding: 20px; border-radius: 10px; }
+        .address-box { background: var(--bg-color); padding: 15px; border-radius: 8px; margin: 15px 0; display: flex; justify-content: space-between; align-items: center; }
+        .address-box span { word-break: break-all; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes text-flicker { 0%, 18%, 22%, 25%, 53%, 57%, 100% { text-shadow: 0 0 4px #fff, 0 0 11px #fff, 0 0 19px #fff, 0 0 40px #A855F7, 0 0 80px #A855F7, 0 0 90px #A855F7, 0 0 100px #A855F7, 0 0 150px #A855F7; } 20%, 24%, 55% { text-shadow: none; } }
+    </style>
+</head>
+<body>
+
+    <section id="login-page" class="page"></section>
+
+    <main id="app-container" class="page">
+        
+        <div id="home-view" class="view active">
+             <header style="padding: 15px; text-align: center; background:var(--card-bg); border-bottom:1px solid #334155;"><h2>BKS Cincos</h2></header>
+             <div class="main-content">
+                 <div style="background:var(--card-bg); padding:20px; border-radius:10px; text-align:center;">
+                    <h3>الرصيد الإجمالي</h3>
+                    <p id="app-balance" style="font-size: 2rem; color: #FFD700; font-weight: 700; margin: 10px 0;">$0.00</p>
+                 </div>
+                 <div class="list-item" style="margin-top:20px; flex-direction: column; align-items: flex-start;">
+                    <h4>معلومات عنا</h4>
+                    <p style="color:var(--text-muted); margin-top:10px;"><i class="fas fa-envelope"></i> support.bkscincos@gmail.com</p>
+                 </div>
+             </div>
+        </div>
+
+        <div id="task-view" class="view">
+            <header class="view-header"><button class="back-btn" onclick="showView('home-view')"><i class="fas fa-arrow-right"></i></button><h2>المهام</h2></header>
+            <div class="main-content"><p style="text-align:center;">لا توجد مهام متاحة حاليًا. يرجى الاشتراك في خطة VIP للبدء.</p></div>
+        </div>
+        
+        <div id="vip-view" class="view">
+            <header class="view-header"><button class="back-btn" onclick="showView('home-view')"><i class="fas fa-arrow-right"></i></button><h2>كبار الشخصيات</h2></header>
+            <div class="main-content" id="full-vip-list"></div>
+        </div>
+
+        <div id="team-view" class="view">
+            <header class="view-header"><button class="back-btn" onclick="showView('home-view')"><i class="fas fa-arrow-right"></i></button><h2>الفريق</h2></header>
+            <div class="main-content"><p style="text-align:center;">ادعُ أصدقاءك للانضمام واكسب مكافآت كبيرة!</p></div>
+        </div>
+        
+        <div id="profile-view" class="view">
+            <header class="view-header"><button class="back-btn" onclick="showView('home-view')"><i class="fas fa-arrow-right"></i></button><h2>ملفي</h2></header>
+            <div class="main-content"><p style="text-align:center;" id="profile-email"></p></div>
+        </div>
+
+        <div id="deposit-view" class="view">
+            <header class="view-header"><button class="back-btn" onclick="showView('vip-view')"><i class="fas fa-arrow-right"></i></button><h2 id="deposit-title"></h2></header>
+            <div class="main-content">
+                <div class="payment-box">
+                    <h3>أرسل ثمن الاشتراك المحدد: <span id="deposit-price" style="color: #FFD700;"></span></h3>
+                    <p style="color:var(--text-muted); margin-bottom: 15px;">إلى عنوان USDT (TRC20) التالي:</p>
+                    <div class="address-box">
+                        <span>TLsGeELYfexmuhK6g3TVQ44AAt5kxZN3gb</span>
+                        <button class="btn" style="width:auto; flex-shrink:0; background:none; border:1px solid var(--accent-color); color: var(--accent-color)" onclick="copyToClipboard('TLsGeELYfexmuhK6g3TVQ44AAt5kxZN3gb')">نسخ</button>
+                    </div>
+                    <button class="btn btn-gradient" style="width: 100%; margin-top: 20px;" onclick="confirmPayment()">تأكيد الاشتراك</button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="withdraw-view" class="view">
+            <header class="view-header"><button class="back-btn" onclick="showView('home-view')"><i class="fas fa-arrow-right"></i></button><h2>السحب</h2></header>
+            <div class="main-content">
+                 <div class="payment-box">
+                     <p style="text-align:center; font-size: 1.1rem; margin-bottom: 20px;">الحد الأدنى للسحب: <span style="color:#FFD700; font-weight:700;">$15</span></p>
+                 </div>
+            </div>
+        </div>
+
+        <nav class="bottom-nav">
+            <button class="nav-item active" data-view="home-view"><i class="fas fa-home"></i><span>الرئيسية</span></button>
+            <button class="nav-item" data-view="task-view"><i class="fas fa-tasks"></i><span>المهام</span></button>
+            <button class="nav-item" data-view="vip-view"><i class="fas fa-gem"></i><span>VIP</span></button>
+            <button class="nav-item" data-view="team-view"><i class="fas fa-users"></i><span>الفريق</span></button>
+            <button class="nav-item" data-view="profile-view"><i class="fas fa-user"></i><span>ملفي</span></button>
+        </nav>
+    </main>
+    
+    <script>
+        const vipLevels = [];
+        vipLevels.push({ id: 1, name: "VIP 1", price: 5.00, dailyProfit: 1.10, referralBonus: 1.00, tasks: 5 });
+        const startPrice = 5.00;
+        const endPrice = 250.00;
+        const steps = 19;
+        const priceIncrement = (endPrice - startPrice) / steps;
+        for (let i = 2; i <= 20; i++) {
+            let newPrice = startPrice + ((i - 1) * priceIncrement);
+            vipLevels.push({ 
+                id: i, name: `VIP ${i}`, price: parseFloat(newPrice.toFixed(2)), 
+                dailyProfit: parseFloat((newPrice * 0.22).toFixed(2)),
+                referralBonus: parseFloat((newPrice * 0.20).toFixed(2)),
+                tasks: 5 + ((i-1) * 2) 
+            });
+        }
+        
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        function showView(viewId, params = {}) {
+            if (viewId === 'deposit-view' && params.vipId) {
+                const plan = vipLevels.find(v => v.id === params.vipId);
+                if(plan) {
+                    document.getElementById('deposit-title').textContent = `اشتراك في ${plan.name}`;
+                    document.getElementById('deposit-price').textContent = `$${plan.price.toFixed(2)}`;
+                }
+            }
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(item => { item.classList.toggle('active', item.dataset.view === viewId); });
+        }
+        
+        function initializeApp(user) {
+            document.getElementById('app-balance').textContent = `$${user.balance.toFixed(2)}`;
+            document.getElementById('profile-email').textContent = `البريد الإلكتروني: ${user.email}`;
+            generateFullVIPList();
+            showPage('app-container');
+            showView('home-view');
+        }
+
+        window.onload = () => {
+            const loginPage = document.getElementById('login-page');
+            loginPage.innerHTML = `
+                <div class="auth-container">
+                    <div class="auth-card">
+                        <div class="login-logo-container"><h1>BKS Cincos</h1></div>
+                        <form id="login-form">
+                            <input type="email" id="login-email" class="form-control" placeholder="البريد الإلكتروني" required>
+                            <input type="password" class="form-control" placeholder="كلمة المرور" required>
+                            <button type="submit" class="btn btn-gradient">دخول</button>
+                        </form>
+                    </div>
+                </div>`;
+
+            if (localStorage.getItem('isLoggedIn') === 'true') {
+                const user = JSON.parse(localStorage.getItem('currentUser'));
+                initializeApp(user);
+            } else {
+                showPage('login-page');
+            }
+            
+            document.getElementById('login-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const user = { 
+                    email: document.getElementById('login-email').value,
+                    balance: 0.00
+                };
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                localStorage.setItem('isLoggedIn', 'true');
+                initializeApp(user);
+            });
+        };
+
+        function generateFullVIPList() {
+            const container = document.getElementById('full-vip-list');
+            container.innerHTML = vipLevels.map(vip => `
+                <div class="list-item">
+                    <div>
+                        <div class="list-item-header" style="display:flex; justify-content:space-between; align-items:center;">
+                            <h4>${vip.name}</h4>
+                            <span class="price">$${vip.price.toFixed(2)}</span>
+                        </div>
+                        <div class="list-item-details">
+                            <p>الربح اليومي: $${vip.dailyProfit.toFixed(2)}</p>
+                            <p>دعوة صديق: $${vip.referralBonus.toFixed(2)}</p>
+                            <p>عدد المهام: ${vip.tasks}</p>
+                            <p>مدة الخطة: 3 شهور</p>
+                        </div>
+                        <button class="btn btn-gradient" onclick="showView('deposit-view', { vipId: ${vip.id} })">اشترك بالخطة الآن</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function confirmPayment() {
+            alert('سيتم التحقق خلال دقائق اذا كنت حولت المبلغ المطلوب.');
+            showView('home-view');
+        }
+        
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => alert('تم نسخ العنوان بنجاح!'));
+        }
+
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', () => showView(item.dataset.view));
+        });
+    </script>
+</body>
+</html>
