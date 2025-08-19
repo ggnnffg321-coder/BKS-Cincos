@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F172A" />
+  <title>BKS Cincos</title>
+
+  <!-- Icons & Fonts -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-papNM5...Jk" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --primary-gradient: linear-gradient(90deg,#4F46E5,#A855F7);
+      --secondary-color:#1E1B4B;
+      --accent-color:#EC4899;
+      --bg-color:#0F172A;
+      --card-bg:#1E293B;
+      --text-color:#E2E8F0;
+      --text-muted:#94A3B8;
+    }
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'Tajawal',sans-serif}
+    body{background:var(--bg-color);color:var(--text-color)}
+    a{color:inherit}
+
+    .page{display:none;min-height:100vh;animation:fadeIn .4s ease}
+    .page.active{display:block}
+
+    .auth-container{
+      min-height:100vh;
+      background:linear-gradient(135deg,var(--bg-color),var(--secondary-color));
+      display:flex;justify-content:center;align-items:center;padding:20px
+    }
+    .auth-card{
+      background:var(--card-bg);width:100%;max-width:420px;padding:28px 24px;border-radius:16px;
+      box-shadow:0 10px 30px rgba(0,0,0,.3)
+    }
+    .login-logo-container{text-align:center;margin-bottom:18px}
+    .login-logo-container h1{
+      font-size:2rem;line-height:1.2;margin:0;
+      background:var(--primary-gradient);-webkit-background-clip:text;background-clip:text;color:transparent;
+      animation:text-flicker 3s linear infinite
+    }
+    .form-control{
+      width:100%;padding:12px 14px;background:var(--bg-color);
+      border:1px solid #334155;border-radius:10px;color:var(--text-color);
+      font-size:1rem;margin-bottom:12px
+    }
+    .btn{
+      display:block;width:100%;padding:12px;border-radius:10px;font-weight:700;font-size:1.05rem;
+      text-align:center;text-decoration:none;transition:.25s;cursor:pointer;border:none
+    }
+    .btn-gradient{background:var(--primary-gradient);color:#fff}
+    .btn-outline{
+      background:none;border:1px solid var(--accent-color);color:var(--accent-color)
+    }
+
+    #app-container{padding-bottom:80px}
+    .view{display:none}
+    .view.active{display:block}
+
+    .view-header{
+      display:flex;align-items:center;gap:8px;padding:14px;background:var(--card-bg);
+      border-bottom:1px solid #334155;position:sticky;top:0;z-index:10
+    }
+    .back-btn{background:none;border:none;color:var(--accent-color);font-size:1.4rem;cursor:pointer}
+    .view-header h2{flex-grow:1;text-align:center;font-size:1.1rem}
+
+    header.app-top{
+      padding:15px;text-align:center;background:var(--card-bg);border-bottom:1px solid #334155
+    }
+
+    .main-content{padding:18px}
+    .card{
+      background:var(--card-bg);padding:18px;border-radius:12px
+    }
+    .list-item{
+      background:var(--card-bg);padding:16px;border-radius:12px;margin-bottom:14px
+    }
+    .list-item-header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .list-item-header h4{font-size:1.15rem}
+    .price{font-size:1.2rem;font-weight:800;color:#FFD700}
+    .list-item-details{
+      display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0
+    }
+    .list-item-details p{background:var(--bg-color);padding:8px;border-radius:8px;font-size:.92rem}
+
+    .bottom-nav{
+      position:fixed;bottom:0;left:0;width:100%;background:var(--card-bg);
+      display:flex;justify-content:space-around;padding:8px 0;
+      box-shadow:0 -5px 20px rgba(0,0,0,.3);z-index:20
+    }
+    .nav-item{
+      display:flex;flex-direction:column;align-items:center;gap:4px;
+      color:var(--text-muted);font-size:.8rem;cursor:pointer;background:none;border:none
+    }
+    .nav-item i{font-size:1.35rem}
+    .nav-item.active,.nav-item:hover{color:var(--accent-color)}
+
+    .payment-box{background:var(--card-bg);padding:18px;border-radius:12px}
+    .address-box{
+      background:var(--bg-color);padding:14px;border-radius:10px;margin:14px 0;
+      display:flex;justify-content:space-between;align-items:center;gap:8px
+    }
+    .address-box span{word-break:break-all}
+
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    @keyframes text-flicker{
+      0%,18%,22%,25%,53%,57%,100%{text-shadow:0 0 4px #fff,0 0 11px #fff,0 0 19px #fff,0 0 40px #A855F7,0 0 80px #A855F7,0 0 90px #A855F7,0 0 100px #A855F7,0 0 150px #A855F7}
+      20%,24%,55%{text-shadow:none}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- صفحة الدخول -->
+  <section id="login-page" class="page"></section>
+
+  <!-- التطبيق -->
+  <main id="app-container" class="page" aria-hidden="true">
+    <!-- الرئيسية -->
+    <div id="home-view" class="view active" role="region" aria-labelledby="home-title">
+      <header class="app-top"><h2 id="home-title">BKS Cincos</h2></header>
+      <div class="main-content">
+        <div class="card" style="text-align:center;">
+          <h3>الرصيد الإجمالي</h3>
+          <p id="app-balance" style="font-size:2rem;color:#FFD700;font-weight:800;margin:10px 0;">$0.00</p>
+        </div>
+
+        <div class="list-item" style="margin-top:16px;">
+          <div class="list-item-header"><h4>معلومات عنا</h4></div>
+          <p style="color:var(--text-muted);margin-top:10px;">
+            <i class="fas fa-envelope"></i> support.bkscincos@gmail.com
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- المهام -->
+    <div id="task-view" class="view" role="region" aria-labelledby="task-title">
+      <header class="view-header">
+        <button class="back-btn" type="button" onclick="showView('home-view')" aria-label="رجوع"><i class="fas fa-arrow-right"></i></button>
+        <h2 id="task-title">المهام</h2>
+      </header>
+      <div class="main-content">
+        <p style="text-align:center;">لا توجد مهام متاحة حاليًا. يرجى الاشتراك في خطة VIP للبدء.</p>
+      </div>
+    </div>
+
+    <!-- VIP -->
+    <div id="vip-view" class="view" role="region" aria-labelledby="vip-title">
+      <header class="view-header">
+        <button class="back-btn" type="button" onclick="showView('home-view')" aria-label="رجوع"><i class="fas fa-arrow-right"></i></button>
+        <h2 id="vip-title">كبار الشخصيات</h2>
+      </header>
+      <div class="main-content" id="full-vip-list"></div>
+    </div>
+
+    <!-- الفريق -->
+    <div id="team-view" class="view" role="region" aria-labelledby="team-title">
+      <header class="view-header">
+        <button class="back-btn" type="button" onclick="showView('home-view')" aria-label="رجوع"><i class="fas fa-arrow-right"></i></button>
+        <h2 id="team-title">الفريق</h2>
+      </header>
+      <div class="main-content">
+        <p style="text-align:center;">ادعُ أصدقاءك للانضمام واكسب مكافآت كبيرة!</p>
+      </div>
+    </div>
+
+    <!-- الملف -->
+    <div id="profile-view" class="view" role="region" aria-labelledby="profile-title">
+      <header class="view-header">
+        <button class="back-btn" type="button" onclick="showView('home-view')" aria-label="رجوع"><i class="fas fa-arrow-right"></i></button>
+        <h2 id="profile-title">ملفي</h2>
+      </header>
+      <div class="main-content">
+        <p style="text-align:center;" id="profile-email"></p>
+      </div>
+    </div>
+
+    <!-- الإيداع -->
+    <div id="deposit-view" class="view" role="region" aria-labelledby="deposit-title">
+      <header class="view-header">
+        <button class="back-btn" type="button" onclick="showView('vip-view')" aria-label="رجوع"><i class="fas fa-arrow-right"></i></button>
+        <h2 id="deposit-title"></h2>
+      </header>
+      <div class="main-content">
+        <div class="payment-box">
+          <h3>أرسل ثمن الاشتراك المحدد: <span id="deposit-price" style="color:#FFD700;"></span></h3>
+          <p style="color:var(--text-muted);margin-bottom:12px;">إلى عنوان USDT (TRC20) التالي:</p>
+          <div class="address-box">
+            <span id="usdt-address">TLsGeELYfexmuhK6g3TVQ44AAt5kxZN3gb</span>
+            <button class="btn btn-outline" style="width:auto;flex-shrink:0" type="button" onclick="copyAddress()">نسخ</button>
+          </div>
+          <button class="btn btn-gradient" style="width:100%;margin-top:14px" type="button" onclick="confirmPayment()">تأكيد الاشتراك</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- السحب -->
+    <div id="withdraw-view" class="view" role="region" aria-labelledby="withdraw-title">
+      <header class="view-header">
+        <button class="back-btn" type="button" onclick="showView('home-view')" aria-label="رجوع"><i class="fas fa-arrow-right"></i></button>
+        <h2 id="withdraw-title">السحب</h2>
+      </header>
+      <div class="main-content">
+        <div class="payment-box">
+          <p style="text-align:center;font-size:1.05rem;margin-bottom:12px;">
+            الحد الأدنى للسحب: <span style="color:#FFD700;font-weight:800;">$10</span>
+          </p>
+          <p style="text-align:center;color:var(--text-muted)">جميع طرق السحب العالمية والمحافظ المشفرة مدعومة.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- شريط التنقل -->
+    <nav class="bottom-nav" aria-label="التنقل السفلي">
+      <button class="nav-item active" type="button" data-view="home-view" aria-label="الرئيسية"><i class="fas fa-home"></i><span>الرئيسية</span></button>
+      <button class="nav-item" type="button" data-view="task-view" aria-label="المهام"><i class="fas fa-tasks"></i><span>المهام</span></button>
+      <button class="nav-item" type="button" data-view="vip-view" aria-label="VIP"><i class="fas fa-gem"></i><span>VIP</span></button>
+      <button class="nav-item" type="button" data-view="team-view" aria-label="الفريق"><i class="fas fa-users"></i><span>الفريق</span></button>
+      <button class="nav-item" type="button" data-view="profile-view" aria-label="ملفي"><i class="fas fa-user"></i><span>ملفي</span></button>
+    </nav>
+  </main>
+
+  <script>
+    // خطط VIP (مولّدة تلقائيًا)
+    const vipLevels = [];
+    vipLevels.push({ id:1, name:"VIP 1", price:5.00, dailyProfit:1.10, referralBonus:1.00, tasks:5 });
+
+    const startPrice = 5.00, endPrice = 250.00, steps = 19;
+    const priceIncrement = (endPrice - startPrice) / steps;
+
+    for (let i = 2; i <= 20; i++) {
+      const newPrice = startPrice + ((i - 1) * priceIncrement);
+      vipLevels.push({
+        id: i,
+        name: `VIP ${i}`,
+        price: +newPrice.toFixed(2),
+        dailyProfit: +((newPrice) * 0.22).toFixed(2),
+        referralBonus: +((newPrice) * 0.20).toFixed(2),
+        tasks: 5 + ((i - 1) * 2)
+      });
+    }
+
+    function showPage(pageId){
+      document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+      const el = document.getElementById(pageId);
+      if(el){ el.classList.add('active'); el.setAttribute('aria-hidden','false'); }
+    }
+
+    function setActiveNav(viewId){
+      document.querySelectorAll('.nav-item').forEach(item=>{
+        item.classList.toggle('active', item.dataset.view === viewId);
+      });
+    }
+
+    function showView(viewId, params={}){
+      if(viewId === 'deposit-view' && params.vipId){
+        const plan = vipLevels.find(v=>v.id === params.vipId);
+        if(plan){
+          document.getElementById('deposit-title').textContent = `اشتراك في ${plan.name}`;
+          document.getElementById('deposit-price').textContent = `$${plan.price.toFixed(2)}`;
+        }
+      }
+      document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+      const v = document.getElementById(viewId);
+      if(v){ v.classList.add('active'); }
+      // لا نغيّر التحديد السفلي إذا لم تكن وجهة من شريط التنقل
+      if(['home-view','task-view','vip-view','team-view','profile-view'].includes(viewId)){
+        setActiveNav(viewId);
+      }
+    }
+
+    function generateFullVIPList(){
+      const container = document.getElementById('full-vip-list');
+      container.innerHTML = vipLevels.map(vip => `
+        <div class="list-item">
+          <div class="list-item-header">
+            <h4>${vip.name}</h4>
+            <span class="price">$${vip.price.toFixed(2)}</span>
+          </div>
+          <div class="list-item-details">
+            <p>الربح اليومي: $${vip.dailyProfit.toFixed(2)}</p>
+            <p>دعوة صديق: $${vip.referralBonus.toFixed(2)}</p>
+            <p>عدد المهام: ${vip.tasks}</p>
+            <p>مدة الخطة: 3 شهور</p>
+          </div>
+          <button class="btn btn-gradient" type="button" onclick="showView('deposit-view', { vipId: ${vip.id} })">اشترك بالخطة الآن</button>
+        </div>
+      `).join('');
+    }
+
+    function initializeApp(user){
+      document.getElementById('app-balance').textContent = `$${user.balance.toFixed(2)}`;
+      document.getElementById('profile-email').textContent = `البريد الإلكتروني: ${user.email}`;
+      generateFullVIPList();
+      showPage('app-container');
+      showView('home-view');
+    }
+
+    function confirmPayment(){
+      alert('تم تسجيل طلب التأكيد. سيتم التحقق خلال دقائق إذا تم تحويل المبلغ المطلوب.');
+      showView('home-view');
+    }
+
+    function copyFallback(text){
+      // بديل في حال عدم دعم navigator.clipboard
+      const ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta);
+      ta.select(); ta.setSelectionRange(0, 99999);
+      try { document.execCommand('copy'); alert('تم نسخ العنوان بنجاح!'); }
+      catch(e){ alert('يرجى نسخ العنوان يدويًا.'); }
+      document.body.removeChild(ta);
+    }
+
+    function copyAddress(){
+      const text = document.getElementById('usdt-address').textContent.trim();
+      if(navigator.clipboard && window.isSecureContext){
+        navigator.clipboard.writeText(text).then(()=>alert('تم نسخ العنوان بنجاح!'))
+          .catch(()=>copyFallback(text));
+      } else {
+        copyFallback(text);
+      }
+    }
+
+    // تحميل الصفحة
+    window.addEventListener('load', ()=>{
+      const loginPage = document.getElementById('login-page');
+      loginPage.innerHTML = `
+        <div class="auth-container">
+          <div class="auth-card">
+            <div class="login-logo-container"><h1>BKS Cincos</h1></div>
+            <form id="login-form" novalidate>
+              <input type="email" id="login-email" class="form-control" placeholder="البريد الإلكتروني" autocomplete="email" required>
+              <input type="password" id="login-pass" class="form-control" placeholder="كلمة المرور" autocomplete="current-password" required>
+              <button type="submit" class="btn btn-gradient">دخول</button>
+            </form>
+          </div>
+        </div>`;
+
+      try{
+        if(localStorage.getItem('isLoggedIn') === 'true'){
+          const user = JSON.parse(localStorage.getItem('currentUser')) || { email:'', balance:0 };
+          initializeApp(user);
+        }else{
+          showPage('login-page');
+        }
+      }catch(e){
+        // في حال حظر التخزين المحلي
+        showPage('login-page');
+      }
+
+      const form = document.getElementById('login-form');
+      form.addEventListener('submit', (e)=>{
+        e.preventDefault();
+        const emailEl = document.getElementById('login-email');
+        const passEl  = document.getElementById('login-pass');
+        if(!emailEl.value || !passEl.value){
+          alert('يرجى إدخال البريد الإلكتروني وكلمة المرور');
+          return;
+        }
+        const user = { email: emailEl.value.trim(), balance: 0.00 };
+        try{
+          localStorage.setItem('currentUser', JSON.stringify(user));
+          localStorage.setItem('isLoggedIn','true');
+        }catch(e){}
+        initializeApp(user);
+      });
+
+      // التنقل السفلي
+      document.querySelectorAll('.nav-item').forEach(item=>{
+        item.addEventListener('click', ()=> showView(item.dataset.view));
+      });
+    });
+  </script>
+</body>
+</html>
